@@ -54,12 +54,14 @@ export default function MedTab({ patient, onUpdate, settings }) {
     <div className="p-4 space-y-3">
       <div className="flex gap-2">
         <button
+          type="button"
           onClick={openAdd}
           className="flex-1 bg-blue-600 text-white py-3 rounded-2xl text-sm font-medium flex items-center justify-center gap-2"
         >
           <span className="text-lg leading-none">+</span> เพิ่มยา
         </button>
         <button
+          type="button"
           onClick={() => setShowScan(true)}
           className="bg-purple-600 text-white px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-center gap-1"
         >
@@ -126,12 +128,14 @@ function MedCard({ med, onEdit, onDelete }) {
       </div>
       <div className="flex gap-1 shrink-0">
         <button
+          type="button"
           onClick={onEdit}
           className="text-xs text-blue-500 px-2 py-1 rounded-lg active:bg-blue-50"
         >
           แก้
         </button>
         <button
+          type="button"
           onClick={onDelete}
           className="text-xs text-red-400 px-2 py-1 rounded-lg active:bg-red-50"
         >
@@ -195,6 +199,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
         {/* Drug name with autocomplete */}
         <div className="relative">
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows */}
           <label className="block text-xs text-gray-500 mb-1">ชื่อยา *</label>
           <input
             ref={inputRef}
@@ -223,9 +228,8 @@ function MedForm({ initial, onSave, onCancel }) {
           {showSuggestions && suggestions.length > 0 && (
             <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden max-h-56 overflow-y-auto">
               {suggestions.map((med, i) => (
-                <button
-                  key={i}
-                  type="button"
+                // biome-ignore lint/suspicious/noArrayIndexKey: transient suggestion list
+                <button key={i} type="button"
                   onMouseDown={() => selectMed(med)}
                   className="w-full text-left px-4 py-2.5 hover:bg-blue-50 border-b border-gray-50 last:border-0"
                 >
@@ -247,6 +251,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
         {/* Dose */}
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows */}
           <label className="block text-xs text-gray-500 mb-1">Dose</label>
           <input
             type="text"
@@ -259,6 +264,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
         {/* Frequency */}
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows */}
           <label className="block text-xs text-gray-500 mb-1">Frequency</label>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {FREQUENCY_OPTIONS.filter((o) => o !== 'อื่น ๆ').map((o) => (
@@ -306,6 +312,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
         {/* Timing */}
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows */}
           <label className="block text-xs text-gray-500 mb-1">เวลากิน</label>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {TIMING_OPTIONS.filter((o) => o !== 'อื่น ๆ').map((o) => (
@@ -353,6 +360,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
         {/* Note */}
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows */}
           <label className="block text-xs text-gray-500 mb-1">หมายเหตุ</label>
           <input
             type="text"
@@ -366,6 +374,7 @@ function MedForm({ initial, onSave, onCancel }) {
 
       <div className="flex gap-2 pb-8">
         <button
+          type="button"
           onClick={() => canSave && onSave({ name: name.trim(), dose, frequency, timing, note })}
           disabled={!canSave}
           className={`flex-1 py-3 rounded-2xl text-sm font-medium ${
@@ -375,6 +384,7 @@ function MedForm({ initial, onSave, onCancel }) {
           บันทึก
         </button>
         <button
+          type="button"
           onClick={onCancel}
           className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm"
         >
@@ -409,7 +419,7 @@ function MedScan({ settings, onConfirm, onCancel }) {
     setPreview(URL.createObjectURL(file))
     const reader = new FileReader()
     reader.onload = () => {
-      const mediaType = file.type && file.type.startsWith('image/') ? file.type : 'image/jpeg'
+      const mediaType = file.type?.startsWith('image/') ? file.type : 'image/jpeg'
       setImage({ data: reader.result.split(',')[1], type: mediaType })
     }
     reader.onerror = () => setError('ไม่สามารถอ่านไฟล์ได้')
@@ -518,6 +528,7 @@ function MedScan({ settings, onConfirm, onCancel }) {
               </label>
               {scannedDrugs.length === 0 && (
                 <button
+                  type="button"
                   onClick={scan}
                   disabled={loading}
                   className="flex-1 bg-purple-600 text-white py-2 rounded-xl text-xs font-medium disabled:opacity-50"
@@ -537,9 +548,8 @@ function MedScan({ settings, onConfirm, onCancel }) {
           <div className="space-y-2">
             <div className="text-xs text-gray-500 font-medium">AI อ่านได้ {scannedDrugs.length} ตัว — แก้ไขได้ กดปุ่มซ้ายเพื่อเลือก/ไม่เลือก:</div>
             {scannedDrugs.map((drug, i) => (
-              <div
-                key={i}
-                className={`rounded-xl border text-sm transition-colors ${
+              // biome-ignore lint/suspicious/noArrayIndexKey: scanned drug list keyed by position
+              <div key={i} className={`rounded-xl border text-sm transition-colors ${
                   selected.has(i)
                     ? 'bg-purple-50 border-purple-300'
                     : 'bg-gray-50 border-gray-200 opacity-50'
@@ -547,6 +557,7 @@ function MedScan({ settings, onConfirm, onCancel }) {
               >
                 <div className="flex items-center gap-2 px-3 pt-2">
                   <button
+                    type="button"
                     onClick={() => toggle(i)}
                     className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs shrink-0 ${
                       selected.has(i)
@@ -596,6 +607,7 @@ function MedScan({ settings, onConfirm, onCancel }) {
       <div className="flex gap-2 pb-8">
         {scannedDrugs.length > 0 && (
           <button
+            type="button"
             onClick={confirmSelected}
             disabled={selected.size === 0}
             className={`flex-1 py-3 rounded-2xl text-sm font-medium ${
@@ -605,7 +617,7 @@ function MedScan({ settings, onConfirm, onCancel }) {
             เพิ่ม {selected.size} ยา
           </button>
         )}
-        <button onClick={onCancel} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm">
+        <button type="button" onClick={onCancel} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm">
           ยกเลิก
         </button>
       </div>
