@@ -22,6 +22,7 @@ export default function ChatTab({ patient, settings }) {
     if (messages.length > 0) localStorage.setItem(chatKey, JSON.stringify(messages))
   }, [messages, chatKey])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: triggers scroll on state change
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading, error])
@@ -35,6 +36,7 @@ export default function ChatTab({ patient, settings }) {
   const autoKey = autoKeyFor(patient)
   const autoStarted = useRef('')
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: auto-summary triggers on marker/apiKey/chatKey
   useEffect(() => {
     const req = summaryRequest(patient)
     if (!req || !settings?.apiKey || patient?.id === '__quick__') return
@@ -44,7 +46,6 @@ export default function ChatTab({ patient, settings }) {
     let base = []
     try { base = JSON.parse(localStorage.getItem(chatKey)) || [] } catch {}
     send(req.content, req.display, base)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marker, settings?.apiKey, chatKey])
 
   const send = async (overrideText, displayText, baseMessages) => {
@@ -150,6 +151,7 @@ export default function ChatTab({ patient, settings }) {
             <div className="mt-4 space-y-2">
               {['ควรปรับ EPO เท่าไหร่?', 'iPTH สูง ทำยังไงดี?', 'มี drug interaction ไหม?'].map((q) => (
                 <button
+                  type="button"
                   key={q}
                   onClick={() => {
                     setInput(q)
@@ -164,6 +166,7 @@ export default function ChatTab({ patient, settings }) {
         )}
 
         {messages.map((msg, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: append-only chat log
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
@@ -235,6 +238,7 @@ export default function ChatTab({ patient, settings }) {
           />
           {loading ? (
             <button
+              type="button"
               onClick={stopGeneration}
               className="px-4 rounded-xl text-sm font-medium bg-red-500 text-white active:bg-red-700 shrink-0"
             >
@@ -242,6 +246,7 @@ export default function ChatTab({ patient, settings }) {
             </button>
           ) : (
             <button
+              type="button"
               onClick={send}
               disabled={!input.trim()}
               className={`px-4 rounded-xl text-sm font-medium transition-colors shrink-0 ${
@@ -256,6 +261,7 @@ export default function ChatTab({ patient, settings }) {
         </div>
         {messages.length > 0 && (
           <button
+            type="button"
             onClick={() => { setMessages([]); localStorage.removeItem(chatKey) }}
             className="w-full mt-2 text-xs text-gray-400 py-1"
           >
@@ -272,5 +278,6 @@ function renderBold(text) {
   return (text || '')
     .replace(/^#{1,6}\s*/gm, '')
     .split(/\*\*(.+?)\*\*/g)
+    // biome-ignore lint/suspicious/noArrayIndexKey: stable split output
     .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
 }

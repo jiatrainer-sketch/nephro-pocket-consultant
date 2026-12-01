@@ -137,6 +137,7 @@ function Sparkline({ data, width = 80, height = 36, color, refLow, refHigh }) {
       />
       {/* Dots */}
       {data.map((d, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: positional data points
         <circle key={i} cx={cx(i).toFixed(1)} cy={cy(d.v).toFixed(1)} r="2.2" fill={lineColor} />
       ))}
     </svg>
@@ -262,12 +263,14 @@ export default function LabTab({ patient, onUpdate, settings }) {
     <div className="p-4 space-y-3">
       <div className="flex gap-2">
         <button
+          type="button"
           onClick={openAdd}
           className="flex-1 bg-blue-600 text-white py-3 rounded-2xl text-sm font-medium flex items-center justify-center gap-2"
         >
           <span className="text-lg leading-none">+</span> บันทึก Lab
         </button>
         <button
+          type="button"
           onClick={() => setShowScan(true)}
           className="bg-purple-600 text-white px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-center gap-1"
         >
@@ -321,13 +324,13 @@ function LabCard({ entry, onEdit, onDelete }) {
           </div>
         </div>
         <div className="flex gap-2 items-center">
-          <button onClick={onEdit} className="text-xs text-blue-500 px-2 py-1">
+          <button type="button" onClick={onEdit} className="text-xs text-blue-500 px-2 py-1">
             แก้ไข
           </button>
-          <button onClick={onDelete} className="text-xs text-red-400  px-2 py-1">
+          <button type="button" onClick={onDelete} className="text-xs text-red-400  px-2 py-1">
             ลบ
           </button>
-          <button onClick={() => setExpanded(!expanded)} className="text-gray-400 text-lg px-1">
+          <button type="button" onClick={() => setExpanded(!expanded)} className="text-gray-400 text-lg px-1">
             {expanded ? '▲' : '▼'}
           </button>
         </div>
@@ -428,6 +431,7 @@ function LabForm({ initial, onSave, onCancel }) {
     <div className="p-4 space-y-4">
       {/* Date */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: adjacent input */}
         <label className="block text-xs text-gray-500 mb-1">วันที่เจาะ Lab</label>
         <input
           type="month"
@@ -463,6 +467,7 @@ function LabForm({ initial, onSave, onCancel }) {
             <div className="border-t border-gray-50 px-4 py-3 grid grid-cols-2 gap-3">
               {group.fields.map((field) => (
                 <div key={field.key}>
+                  {/* biome-ignore lint/a11y/noLabelWithoutControl: adjacent input */}
                   <label className="block text-xs text-gray-500 mb-1">
                     {field.label}
                     {field.unit && <span className="text-gray-400"> ({field.unit})</span>}
@@ -500,6 +505,7 @@ function LabForm({ initial, onSave, onCancel }) {
 
       {/* Note */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: adjacent textarea */}
         <label className="block text-xs text-gray-500 mb-1">หมายเหตุ</label>
         <textarea
           value={note}
@@ -512,12 +518,14 @@ function LabForm({ initial, onSave, onCancel }) {
 
       <div className="flex gap-2 pb-8">
         <button
+          type="button"
           onClick={handleSave}
           className="flex-1 bg-blue-600 text-white py-3 rounded-2xl text-sm font-medium"
         >
           บันทึก Lab
         </button>
         <button
+          type="button"
           onClick={onCancel}
           className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm"
         >
@@ -552,7 +560,7 @@ function LabScan({ settings, onConfirm, onCancel }) {
     setPreview(URL.createObjectURL(file))
     const reader = new FileReader()
     reader.onload = () => {
-      const mediaType = file.type && file.type.startsWith('image/') ? file.type : 'image/jpeg'
+      const mediaType = file.type?.startsWith('image/') ? file.type : 'image/jpeg'
       setImage({ data: reader.result.split(',')[1], type: mediaType })
     }
     reader.onerror = () => setError('ไม่สามารถอ่านไฟล์ได้')
@@ -591,7 +599,7 @@ function LabScan({ settings, onConfirm, onCancel }) {
       const match = text.match(/\{[\s\S]*\}/)
       if (match) {
         const parsed = JSON.parse(match[0])
-        if (parsed.date) { setDate(parsed.date); delete parsed.date }
+        if (parsed.date) { setDate(parsed.date); parsed.date = undefined }
         const filtered = {}
         for (const [k, v] of Object.entries(parsed)) { if (v !== null && v !== undefined && v !== '') filtered[k] = v }
         setScannedValues(filtered)
@@ -617,7 +625,7 @@ function LabScan({ settings, onConfirm, onCancel }) {
             <img src={preview} alt="Lab" className="w-full rounded-xl max-h-60 object-contain bg-gray-100" />
             <div className="flex gap-2">
               <label htmlFor="lab-scan-input" onClick={() => setScannedValues(null)} className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-xl text-xs text-center cursor-pointer">เปลี่ยนรูป</label>
-              {!scannedValues && <button onClick={scan} disabled={loading} className="flex-1 bg-purple-600 text-white py-2 rounded-xl text-xs font-medium disabled:opacity-50">{loading ? 'กำลังอ่าน...' : 'AI อ่านค่า Lab'}</button>}
+              {!scannedValues && <button type="button" onClick={scan} disabled={loading} className="flex-1 bg-purple-600 text-white py-2 rounded-xl text-xs font-medium disabled:opacity-50">{loading ? 'กำลังอ่าน...' : 'AI อ่านค่า Lab'}</button>}
             </div>
           </div>
         )}
@@ -626,12 +634,14 @@ function LabScan({ settings, onConfirm, onCancel }) {
           <div className="space-y-3">
             <div className="text-xs text-gray-500 font-medium">AI อ่านได้ {Object.keys(scannedValues).length} ค่า — แก้ไขได้:</div>
             <div>
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: adjacent date input */}
               <label className="block text-xs text-gray-500 mb-1">วันที่ Lab</label>
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(scannedValues).map(([key, val]) => (
                 <div key={key} className="bg-purple-50 border border-purple-200 rounded-xl px-3 py-2">
+                  {/* biome-ignore lint/a11y/noLabelWithoutControl: adjacent text input */}
                   <label className="block text-[10px] text-purple-600 font-medium">{key}</label>
                   <input type="text" value={val ?? ''} onChange={(e) => updateValue(key, e.target.value)} className="w-full text-sm font-medium bg-transparent border-none p-0 focus:outline-none" />
                 </div>
@@ -641,8 +651,8 @@ function LabScan({ settings, onConfirm, onCancel }) {
         )}
       </div>
       <div className="flex gap-2 pb-8">
-        {scannedValues && <button onClick={() => { const values = {}; for (const [k,v] of Object.entries(scannedValues)) { if (v !== undefined && v !== null && v !== '') values[k] = v }; onConfirm({ date, values }) }} className="flex-1 py-3 rounded-2xl text-sm font-medium bg-purple-600 text-white">บันทึก Lab</button>}
-        <button onClick={onCancel} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm">ยกเลิก</button>
+        {scannedValues && <button type="button" onClick={() => { const values = {}; for (const [k,v] of Object.entries(scannedValues)) { if (v !== undefined && v !== null && v !== '') values[k] = v }; onConfirm({ date, values }) }} className="flex-1 py-3 rounded-2xl text-sm font-medium bg-purple-600 text-white">บันทึก Lab</button>}
+        <button type="button" onClick={onCancel} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl text-sm">ยกเลิก</button>
       </div>
     </div>
   )

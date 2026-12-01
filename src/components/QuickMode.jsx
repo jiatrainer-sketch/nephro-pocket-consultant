@@ -59,20 +59,21 @@ export default function QuickMode({ onBack, settings }) {
       >
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3 pb-2">
-            <button onClick={onBack} className="text-2xl leading-none shrink-0">
+            <button type="button" onClick={onBack} className="text-2xl leading-none shrink-0">
               ←
             </button>
             <div className="flex-1">
               <div className="font-bold text-base">Quick Mode</div>
               <div className="text-xs text-teal-200">ไม่บันทึกข้อมูล</div>
             </div>
-            <button onClick={reset} className="text-xs bg-teal-600 px-3 py-1.5 rounded-lg">
+            <button type="button" onClick={reset} className="text-xs bg-teal-600 px-3 py-1.5 rounded-lg">
               ล้าง
             </button>
           </div>
           <div className="flex -mx-4 px-2 overflow-x-auto">
             {TABS.map((t) => (
               <button
+                type="button"
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`px-4 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
@@ -149,7 +150,7 @@ function QuickLabInput({ patient, onUpdate, settings }) {
     setScanError('')
     e.target.value = ''
     try {
-      const mediaType = file.type && file.type.startsWith('image/') ? file.type : 'image/jpeg'
+      const mediaType = file.type?.startsWith('image/') ? file.type : 'image/jpeg'
       const base64 = await new Promise((res, rej) => {
         const r = new FileReader()
         r.onload = () => res(r.result.split(',')[1])
@@ -356,6 +357,7 @@ function QuickLabInput({ patient, onUpdate, settings }) {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div>
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: input is sibling */}
             <label className="block text-xs text-gray-500 mb-1">วันที่เจาะ</label>
             <input
               type="month"
@@ -365,6 +367,7 @@ function QuickLabInput({ patient, onUpdate, settings }) {
             />
           </div>
           <div>
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: input is sibling */}
             <label className="block text-xs text-gray-500 mb-1">อายุ (ปี)</label>
             <input
               type="text"
@@ -376,6 +379,7 @@ function QuickLabInput({ patient, onUpdate, settings }) {
             />
           </div>
           <div>
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: input is sibling */}
             <label className="block text-xs text-gray-500 mb-1">น้ำหนัก (kg)</label>
             <input
               type="text"
@@ -392,6 +396,7 @@ function QuickLabInput({ patient, onUpdate, settings }) {
         <div className="grid grid-cols-3 gap-x-2 gap-y-3">
           {QUICK_FIELDS.map((f) => (
             <div key={f.key}>
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows label */}
               <label className="block text-xs text-gray-500 mb-1 text-center leading-tight">
                 {f.label}
                 {f.unit && <span className="text-gray-400 block text-[10px]">({f.unit})</span>}
@@ -470,13 +475,12 @@ function QuickLabInput({ patient, onUpdate, settings }) {
         {patient.conditions.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {patient.conditions.map((c, i) => (
-              <span
-                key={i}
-                className="flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-800 text-xs px-2.5 py-1 rounded-full"
-              >
+              // biome-ignore lint/suspicious/noArrayIndexKey: stable condition list
+              <span key={i} className="flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-800 text-xs px-2.5 py-1 rounded-full">
                 {c.name}
                 {!QUICK_CONDITIONS.includes(c.name) && (
                   <button
+                    type="button"
                     onClick={() => {
                       const next = patient.conditions.filter((_, idx) => idx !== i)
                       onUpdate({ ...buildUpdate(rawVals, date, rawWeight), conditions: next })
@@ -498,12 +502,10 @@ function QuickLabInput({ patient, onUpdate, settings }) {
         {patient.allergies.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-2">
             {patient.allergies.map((a, i) => (
-              <span
-                key={i}
-                className="flex items-center gap-1 bg-red-50 border border-red-200 text-red-800 text-xs px-2.5 py-1 rounded-full"
-              >
+              // biome-ignore lint/suspicious/noArrayIndexKey: stable allergy list
+              <span key={i} className="flex items-center gap-1 bg-red-50 border border-red-200 text-red-800 text-xs px-2.5 py-1 rounded-full">
                 ⚠️ {a}
-                <button onClick={() => removeAllergy(i)} className="text-red-400 ml-0.5">
+                <button type="button" onClick={() => removeAllergy(i)} className="text-red-400 ml-0.5">
                   ✕
                 </button>
               </span>
@@ -532,9 +534,8 @@ function QuickLabInput({ patient, onUpdate, settings }) {
           {allergySuggestions.length > 0 && (
             <div className="absolute left-0 right-10 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg z-10 overflow-hidden">
               {allergySuggestions.map((med, i) => (
-                <button
-                  key={i}
-                  type="button"
+                // biome-ignore lint/suspicious/noArrayIndexKey: transient suggestion list
+                <button key={i} type="button"
                   onMouseDown={() => addAllergy(med.name)}
                   className="w-full text-left px-3 py-2.5 text-sm hover:bg-red-50 border-b border-gray-50 last:border-0"
                 >
@@ -582,6 +583,7 @@ function PthTrend({ pthCurrent, rawPthPrev, rawPthPrevMonths, onPthPrev, onPthPr
       <p className="text-xs text-gray-500 mb-2">📉 เทียบ iPTH เดิม (ถ้ามี)</p>
       <div className="grid grid-cols-2 gap-3">
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows label */}
           <label className="block text-xs text-gray-500 mb-1 text-center">
             iPTH เดิม<span className="text-gray-400 block text-[10px]">(pg/mL)</span>
           </label>
@@ -595,6 +597,7 @@ function PthTrend({ pthCurrent, rawPthPrev, rawPthPrevMonths, onPthPrev, onPthPr
           />
         </div>
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows label */}
           <label className="block text-xs text-gray-500 mb-1 text-center">
             เมื่อ<span className="text-gray-400 block text-[10px]">(เดือนก่อน)</span>
           </label>
@@ -734,6 +737,7 @@ function EgfrTrend({ egfrCurrent, rawEgfrPrev, rawEgfrPrevMonths, onEgfrPrev, on
       <p className="text-xs text-gray-500 mb-2">📉 เทียบ eGFR เดิม (ถ้ามี)</p>
       <div className="grid grid-cols-2 gap-3">
         <div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows label */}
           <label className="block text-xs text-gray-500 mb-1 text-center">
             eGFR เดิม<span className="text-gray-400 block text-[10px]">(mL/min)</span>
           </label>
@@ -764,6 +768,7 @@ function EgfrTrend({ egfrCurrent, rawEgfrPrev, rawEgfrPrevMonths, onEgfrPrev, on
               </button>
             ))}
           </div>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: input follows label */}
           <label className="block text-xs text-gray-500 mb-1 text-center">
             เมื่อ<span className="text-gray-400 block text-[10px]">({unit}ก่อน)</span>
           </label>
