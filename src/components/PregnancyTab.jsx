@@ -61,6 +61,7 @@ export default function PregnancyTab({ onBack, settings }) {
       <main className="flex-1 max-w-lg mx-auto w-full px-4 py-4 space-y-4 pb-24">
         {/* Context selector */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: label paired with button group */}
           <label className="block text-xs text-gray-500 mb-2 font-medium">สถานะผู้ป่วย</label>
           <div className="flex flex-wrap gap-1.5">
             {[
