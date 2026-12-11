@@ -71,6 +71,7 @@ export default function RecommendationTab({ patient }) {
           { key: 'preop', icon: '🔪', label: 'Pre-op', color: 'blue' },
         ].map(({ key, icon, label, color }) => (
           <button
+            type="button"
             key={key}
             onClick={() => toggleProtocol(key)}
             className={`flex-1 flex flex-col items-center py-2.5 rounded-2xl text-xs font-semibold border transition-colors ${
@@ -173,7 +174,7 @@ function ProtocolCard({ title, onClose, children }) {
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
         <h3 className="font-bold text-sm text-gray-800">{title}</h3>
-        <button onClick={onClose} className="text-gray-400 text-lg leading-none px-1">
+        <button type="button" onClick={onClose} className="text-gray-400 text-lg leading-none px-1">
           ✕
         </button>
       </div>
@@ -682,6 +683,7 @@ function PreopContent({ patient, latestLab }) {
           <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
             {surgSuggestions.map((s, i) => (
               <button
+                type="button"
                 key={i}
                 onMouseDown={() => selectSurgery(s)}
                 className="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center justify-between border-b border-gray-50 last:border-0"
@@ -704,6 +706,7 @@ function PreopContent({ patient, latestLab }) {
           ['major', 'Major / High risk'],
         ].map(([k, label]) => (
           <button
+            type="button"
             key={k}
             onClick={() => setType(k)}
             className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-colors ${
@@ -785,33 +788,37 @@ function RecCard({ rec }) {
           className={`w-full flex items-start gap-2 text-left ${open ? 'mb-2' : ''}`}
         >
           <span className="text-base leading-none shrink-0 mt-0.5">{s.icon}</span>
-          <span className={`flex-1 font-bold text-sm ${isCritical ? 'text-white' : 'text-gray-900'}`}>
+          <span
+            className={`flex-1 font-bold text-sm ${isCritical ? 'text-white' : 'text-gray-900'}`}
+          >
             {rec.title}
           </span>
-          {!isCritical && <span className="text-gray-400 text-xs shrink-0 mt-0.5">{open ? '▲' : '▼'}</span>}
+          {!isCritical && (
+            <span className="text-gray-400 text-xs shrink-0 mt-0.5">{open ? '▲' : '▼'}</span>
+          )}
         </button>
 
         {open && (
-        <>
-        <div
-          className={`text-sm leading-relaxed whitespace-pre-line mb-2 ${isCritical ? 'text-red-50' : 'text-gray-700'}`}
-        >
-          {rec.recommendation}
-        </div>
-
-        <div
-          className={`text-xs space-y-0.5 mt-2 pt-2 border-t ${isCritical ? 'border-red-500 text-red-200' : 'border-gray-100 text-gray-500'}`}
-        >
-          <div>
-            <span className="font-medium">เป้าหมาย:</span> {rec.target}
-          </div>
-          {rec.warning && rec.warning !== '—' && (
-            <div>
-              <span className="font-medium">⚠️ ข้อระวัง:</span> {rec.warning}
+          <>
+            <div
+              className={`text-sm leading-relaxed whitespace-pre-line mb-2 ${isCritical ? 'text-red-50' : 'text-gray-700'}`}
+            >
+              {rec.recommendation}
             </div>
-          )}
-        </div>
-        </>
+
+            <div
+              className={`text-xs space-y-0.5 mt-2 pt-2 border-t ${isCritical ? 'border-red-500 text-red-200' : 'border-gray-100 text-gray-500'}`}
+            >
+              <div>
+                <span className="font-medium">เป้าหมาย:</span> {rec.target}
+              </div>
+              {rec.warning && rec.warning !== '—' && (
+                <div>
+                  <span className="font-medium">⚠️ ข้อระวัง:</span> {rec.warning}
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>
